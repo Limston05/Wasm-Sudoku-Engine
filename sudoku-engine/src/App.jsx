@@ -356,11 +356,11 @@ function App() {
             <ul className="tips-list">
               <li>
                 <span className="tip-index">1</span>
-                <span><strong>Keep the screenshot tight.</strong> Crop to just the 9×9 grid — no browser chrome, page header, or extra margin — for an error-free, accurate scan.</span>
+                <span><strong>Keep the screenshot tight.</strong> Crop to just the 9×9 grid, no browser chrome, page header, or extra margin for an error-free, accurate scan.</span>
               </li>
               <li>
                 <span className="tip-index">2</span>
-                <span><strong>Scan, then solve.</strong> Let the upload finish loading numbers into the grid before pressing Solve — it solves whatever's currently on the board.</span>
+                <span><strong>Scan, then solve.</strong> Let the upload finish loading numbers into the grid before pressing Solve, it solves whatever's currently on the board.</span>
               </li>
               <li>
                 <span className="tip-index">3</span>
