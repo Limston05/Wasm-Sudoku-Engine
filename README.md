@@ -5,34 +5,29 @@
 ![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
 ![Tesseract.js](https://img.shields.io/badge/Tesseract.js-000000?style=for-the-badge&logo=tesseract&logoColor=white)
 
-A high-performance, browser-based Sudoku solver and scanner. This project bridges low-level C++ constraint-satisfaction algorithms with a modern React interface, utilizing a custom-built, pure-JavaScript Computer Vision pipeline for robust image parsing without heavy external dependencies.
+A high-performance, browser-based Sudoku solver and scanner. This project bridges a low-level C++ constraint-satisfaction algorithm with a modern React interface, utilizing a custom-built, pure-JavaScript Computer Vision pipeline for robust image parsing.
 
-**[Live Production Build](https://wasm-sudoku-engine.vercel.app/)**
+**[ Play the Live Production Build](https://wasm-sudoku-engine.vercel.app/)**
 
-##  System Architecture & Tech Stack
+##  Tech Stack & Architecture
+- **Core Engine:** C++ object-oriented backtracking algorithm.
+- **Compilation:** WebAssembly (Wasm) via Emscripten for sub-3ms native execution in the browser.
+- **Frontend:** React (Vite) with responsive CSS Grid/Flexbox layouts.
+- **Computer Vision:** HTML5 Canvas API & Tesseract.js.
 
-- **Core Algorithm Engine:** Written in **C++** using an object-oriented backtracking approach for optimal state-space searching.
-- **Compilation:** Cross-compiled to **WebAssembly (Wasm)** via Emscripten, executing natively in the browser to bypass JavaScript's single-threaded performance bottlenecks (achieving <3ms solve times).
-- **Computer Vision Pipeline:** A custom, pure-JavaScript image pre-processing engine utilizing the **HTML5 Canvas API**. It dynamically neutralizes lighting noise and isolates glyphs before passing them to **Tesseract.js** for OCR classification.
-- **Frontend:** **React (Vite)** with a responsive CSS Flexbox/Grid layout, featuring asynchronous state management for solving animations.
+##  Engineering Highlights
+- **Zero-Dependency CV Pipeline:** Implemented Otsu's binarization method from scratch using the Canvas API to dynamically neutralize lighting noise, explicitly avoiding an 8MB OpenCV payload.
+- **Deterministic Slicing over Inference:** Bypassed Tesseract's unreliable page segmentation by mathematically slicing the canvas into 81 distinct bounding boxes, running isolated OCR passes on perfectly centered glyphs.
+- **Asynchronous Fallback Architecture:** Architected a multi-pass OCR retry loop to overcome Tesseract's LSTM whitelist limitations, compounding cheap segmentation attempts to achieve near 100% extraction accuracy on ambiguous digits.
+- **Compute Optimization:** Built heuristic pixel-density pre-checks to instantly bypass empty cells, drastically reducing unnecessary compute cycles.
 
-##  Engineering Highlights & Technical Trade-offs
+## 💻 Local Setup
 
-### 1. The Payload vs. Accuracy Trade-off (Pure JS CV Pipeline)
-Standard OCR fails on raw Sudoku screenshots due to grid interference and varying grey-scale backgrounds. Integrating OpenCV for thresholding would require an unacceptable 8MB client-side payload. 
-**Solution:** Engineered a custom CV pipeline in pure JavaScript. Implemented **Otsu's Method** from scratch to dynamically calculate pixel-variance thresholds, perfectly binarizing shaded cells. Built a pixel-density pre-check to skip empty cells, saving compute time and keeping the application lightweight.
+```bash
+# Clone the repository
+git clone [https://github.com/YourUsername/wasm-sudoku-engine.git](https://github.com/YourUsername/wasm-sudoku-engine.git)
+cd wasm-sudoku-engine/sudoku-engine
 
-### 2. Determinism over Inference (The Slicing Algorithm)
-Tesseract's internal page segmentation (`PSM.SINGLE_BLOCK`) fundamentally fails at parsing sparse grids, causing severe bounding-box math errors.
-**Solution:** Shifted layout responsibility from probabilistic OCR to deterministic math. The pipeline mathematically slices the canvas into 81 distinct bounding boxes, shaves the borders to destroy grid lines, upscales the glyph, and runs isolated OCR passes on the perfectly centered digits.
-
-### 3. Asynchronous Fallback Architecture
-The underlying OCR LSTM model has a documented blind spot: strict character whitelists (`123456789`) cause the engine to silently drop ambiguous shapes (like 4 or 9) instead of falling back to a second guess.
-**Solution:** Designed an asynchronous retry loop. If a cell returns empty, the engine automatically falls back through less-constrained Page Segmentation Modes (`SINGLE_CHAR`, `SINGLE_WORD`), drops the whitelist entirely, and applies strict Regex validation—compounding cheap attempts into near 100% reliability.
-
-##  Local Development Setup
-
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/YourUsername/wasm-sudoku-engine.git](https://github.com/YourUsername/wasm-sudoku-engine.git)
-   cd wasm-sudoku-engine/sudoku-engine
+# Install & Run
+npm install
+npm run dev
